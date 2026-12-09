@@ -39,7 +39,7 @@ def parse(payload) -> list[Job]:
 
 def fetch(session, cfg) -> list[Job]:
     src = cfg["sources"].get("adzuna") or {}
-    app_id, app_key = os.getenv("ADZUNA_APP_ID"), os.getenv("ADZUNA_APP_KEY")
+    app_id, app_key = ((os.getenv(k) or "").strip() for k in ("ADZUNA_APP_ID", "ADZUNA_APP_KEY"))
     if not src.get("enabled"):
         raise SkipSource("disabled")
     if not (app_id and app_key):

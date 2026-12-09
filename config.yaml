@@ -19,7 +19,7 @@ email:
   send_when_empty: true       # still email "nothing new today" so you know the bot ran
 
 search:
-  # Free-text searches for the keyword-based sources (Adzuna, JSearch, Workday).
+  # Free-text searches for the keyword-based sources (Adzuna, JSearch).
   # JSearch only uses `max_requests_per_run` of these per day and rotates through
   # the list, so every term gets searched every few days without using more credits.
   queries:

@@ -166,3 +166,16 @@ def test_jsearch_rotates_queries():
     assert len(day1) == len(day2) == 6
     assert set(day1) | set(day2) == set(qs)  # two days cover every query
     assert jsearch.todays_queries(qs[:4], 6, d) == qs[:4]
+
+
+def test_jsearch_key_with_trailing_newline(cfg, monkeypatch):
+    seen = {}
+
+    class S:
+        def get(self, url, headers=None, **k):
+            seen["key"] = headers["X-RapidAPI-Key"]
+            return _FakeResponse(200, {"data": []})
+
+    monkeypatch.setenv("RAPIDAPI_KEY", "abc123\n")
+    jsearch.fetch(S(), cfg)
+    assert seen["key"] == "abc123"

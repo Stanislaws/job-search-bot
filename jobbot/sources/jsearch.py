@@ -58,7 +58,7 @@ def todays_queries(queries: list[str], limit: int, day: date | None = None) -> l
 
 def fetch(session, cfg) -> list[Job]:
     src = cfg["sources"].get("jsearch") or {}
-    key = os.getenv("RAPIDAPI_KEY")
+    key = (os.getenv("RAPIDAPI_KEY") or "").strip()  # a pasted secret often ends in a newline
     if not src.get("enabled"):
         raise SkipSource("disabled")
     if not key:
