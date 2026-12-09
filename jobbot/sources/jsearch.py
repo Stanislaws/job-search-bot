@@ -3,6 +3,7 @@ Free "Basic" plan on rapidapi.com (search "JSearch")."""
 from __future__ import annotations
 
 import os
+from datetime import date
 
 from ..models import Job
 from ..utils import clean_text, log, parse_dt
@@ -46,6 +47,15 @@ def parse(payload) -> list[Job]:
     return jobs
 
 
+def todays_queries(queries: list[str], limit: int, day: date | None = None) -> list[str]:
+    """The free plan only allows a few requests a day, so take `limit` queries and move
+    the window forward each day. Every query gets searched every len/limit days."""
+    if len(queries) <= limit:
+        return list(queries)
+    start = ((day or date.today()).toordinal() * limit) % len(queries)
+    return (queries + queries)[start : start + limit]
+
+
 def fetch(session, cfg) -> list[Job]:
     src = cfg["sources"].get("jsearch") or {}
     key = os.getenv("RAPIDAPI_KEY")
@@ -56,7 +66,7 @@ def fetch(session, cfg) -> list[Job]:
     headers = {"X-RapidAPI-Key": key, "X-RapidAPI-Host": "jsearch.p.rapidapi.com"}
     jobs: list[Job] = []
     failures = attempts = 0
-    for q in cfg["search"]["queries"][: src.get("max_requests_per_run", 6)]:
+    for q in todays_queries(cfg["search"]["queries"], src.get("max_requests_per_run", 6)):
         params = {
             "query": f"{q} in United States",
             "page": 1,

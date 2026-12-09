@@ -133,3 +133,36 @@ def test_source_raises_when_every_request_fails(cfg, mod, key):
 def test_workday_raises_when_site_fails(cfg):
     with pytest.raises(RuntimeError):
         workday.fetch(_FakeSession(500), cfg)
+
+
+# ── Finance roles ───────────────────────────────────────────────────────────
+@pytest.mark.parametrize(
+    "title,kept",
+    [
+        ("Financial Analyst Intern", True),
+        ("Investment Banking Summer Analyst", True),
+        ("FP&A Intern", True),
+        ("Equity Research Intern", True),
+        ("Finance Intern", True),
+        ("Junior Credit Analyst", True),
+        ("Senior Financial Analyst", False),  # too senior
+        ("Financial Advisor Trainee", False),  # sales role, not analysis
+        ("Accounts Payable Clerk", False),
+    ],
+)
+def test_finance_titles(cfg, title, kept):
+    job = Job(source="Test", source_id="f1", title=title, company="Plains Bank", url="https://plainsbank.wd1.myworkdayjobs.com/x",
+              locations=["Omaha, NE"], description="Build Excel models and SQL reports for the finance team. " * 10,
+              country_scoped=True)
+    k, _ = run([job], cfg)
+    assert ("f1" in k) is kept
+
+
+def test_jsearch_rotates_queries():
+    qs = [f"q{i}" for i in range(12)]
+    d = datetime(2026, 12, 9).date()
+    day1 = jsearch.todays_queries(qs, 6, d)
+    day2 = jsearch.todays_queries(qs, 6, d.replace(day=10))
+    assert len(day1) == len(day2) == 6
+    assert set(day1) | set(day2) == set(qs)  # two days cover every query
+    assert jsearch.todays_queries(qs[:4], 6, d) == qs[:4]

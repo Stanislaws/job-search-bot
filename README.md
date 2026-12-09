@@ -2,7 +2,7 @@
 
 ![Tests](https://github.com/Stanislaws/job-search-bot/actions/workflows/tests.yml/badge.svg)
 
-A Python bot that searches several job sources every morning for **data analyst internships and entry-level roles**,
+A Python bot that searches several job sources every morning for **data analyst and finance/investment analyst internships and entry-level roles**,
 drops the ones I can't take (citizenship or clearance required, unpaid, too senior, outside the US), scores each
 remaining posting for **fit** and for **legitimacy** (scam / ghost-job detection), and emails me a digest at 7 AM Central.
 
@@ -33,7 +33,7 @@ flowchart LR
 |---|---|
 | **Collect** | Pulls about 8–10k postings a day. Each source is isolated, so if one API is down the email still goes out and the footer shows which source failed. |
 | **Filter** | Drops senior titles, non-data roles, non-US locations, full-time roles asking for more than 2 years of experience, unpaid roles, and anything requiring U.S. citizenship, a security clearance, or excluding students on temporary work authorization. Postings that say "no sponsorship" are **kept with a ⚠️ note**, because CPT doesn't require employer sponsorship. |
-| **Fit score** | Title match + internship/entry level + skills mentioned (SQL, Python, Tableau, Power BI…) + background match (finance, Spanish/Portuguese, sports) + preferred locations (Lincoln, Omaha, remote) + freshness. Undergrad-only programs lose points. |
+| **Fit score** | Title match (data/analytics titles first, then finance/investment titles like financial analyst, FP&A, equity research) + internship/entry level + skills mentioned (SQL, Python, Tableau, Power BI…) + background match (finance, Spanish/Portuguese, sports) + preferred locations (Lincoln, Omaha, remote) + freshness. Undergrad-only programs lose points. |
 | **Legitimacy score** | Starts at 85. Gains points for curated boards and links into real applicant-tracking systems. Loses points for scam signals: asking you to pay for training or equipment, check-deposit schemes, interviews over Telegram or WhatsApp, recruiters using Gmail or Yahoo addresses, SSN or bank details requested up front, implausible pay, hidden company names, URL shorteners, reshipping, MLM wording, and postings old enough to be ghost jobs. |
 | **Dedupe** | The same company and title from several sources is shown once, using the most trustworthy link. Jobs already emailed are remembered for 120 days. |
 | **Deliver** | An HTML email with internships first, then entry-level roles, then a short "🚩 flagged as likely scams" list (no links) so the patterns become easy to recognize. Each emailed job is also appended to `data/jobs_log.csv`, which builds a dataset of my own job market over time. |
@@ -63,7 +63,7 @@ The schedule runs at 7:07 AM Central. GitHub's cron sometimes starts a few minut
 
 Open [`config.yaml`](config.yaml) on GitHub, click the pencil, change something, and commit. Common changes:
 
-- **New search terms**: `search.queries`
+- **New search terms**: `search.queries`. JSearch's free plan allows only a few requests a day, so it rotates through this list, `max_requests_per_run` terms per day
 - **Watch a company directly**: add its board name under `sources.greenhouse` / `lever` / `ashby` / `workday`
   (the name is in the company's job URL, e.g. `job-boards.greenhouse.io/hudl` → `hudl`)
 - **A scam pattern you ran into**: add a line under `legitimacy.red_flags` with a regex, a weight, and a reason

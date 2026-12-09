@@ -13,13 +13,15 @@ schedule:
   send_hour: 7                # the digest goes out on the first run at/after this local hour
 
 email:
-  subject: "🔎 {count} new data analyst jobs · {date}"
+  subject: "🔎 {count} new data & finance analyst jobs · {date}"
   max_jobs: 30                # cap on jobs listed in one email
   max_flagged: 8              # how many "likely scam" postings to show (so you learn the patterns)
   send_when_empty: true       # still email "nothing new today" so you know the bot ran
 
 search:
   # Free-text searches for the keyword-based sources (Adzuna, JSearch, Workday).
+  # JSearch only uses `max_requests_per_run` of these per day and rotates through
+  # the list, so every term gets searched every few days without using more credits.
   queries:
     - data analyst intern
     - data analytics intern
@@ -27,6 +29,13 @@ search:
     - business analyst intern
     - junior data analyst
     - entry level data analyst
+    # finance / investment roles (added Dec 2026)
+    - financial analyst intern
+    - investment analyst intern
+    - finance intern
+    - FP&A intern
+    - junior financial analyst
+    - entry level investment analyst
   max_age_days: 21            # ignore postings older than this
   keep_unknown_locations: true  # keep jobs whose location can't be identified (e.g. "Flexible")
 
@@ -42,7 +51,7 @@ sources:
     results_per_query: 50
   jsearch:                    # needs RAPIDAPI_KEY secret; covers LinkedIn / Indeed / Glassdoor / ZipRecruiter
     enabled: true
-    max_requests_per_run: 6   # free plan is ~200 requests/month → 6/day stays under it
+    max_requests_per_run: 6   # free plan is ~200 requests/month → 6/day stays under it (queries rotate daily)
     date_posted: 3days
   themuse:                    # public API returned 404 everywhere as of Nov 2026 → off
     enabled: false
@@ -62,6 +71,7 @@ role:
   # Title must match at least one of these. The weight is how strongly it counts toward fit (0–40).
   title_patterns:
     - {pattern: "data analy|analytics|business intelligence|\\bbi\\b|insights? analyst|reporting analyst|data visuali[sz]", weight: 40, label: "data/analytics title"}
+    - {pattern: "financ(e|ial) (analy|intern|associate)|\\bfp&a\\b|financial planning (and|&) analysis|investment (analy|banking|intern)|equity research|credit analy|portfolio analy|valuation|corporate finance|treasury analy|(wealth|asset) management (intern|analyst)", weight: 35, label: "finance/investment title"}
     - {pattern: "business analyst|business systems analyst|financial data|pricing analyst|risk analyst|operations analyst|marketing analyst|product analyst|research analyst|summer analyst", weight: 30, label: "analyst title"}
     - {pattern: "data scien|machine learning|\\bai\\b|quantitative", weight: 25, label: "data science/AI title"}
     - {pattern: "\\banalyst\\b", weight: 20, label: "general analyst title"}
@@ -90,7 +100,7 @@ fit:
   internship_bonus: 25
   entry_bonus: 18
   unspecified_level_bonus: 5
-  skills: [sql, python, "\\br\\b", tableau, "power bi", excel, statistics, looker, "\\bdax\\b", "a/b test", forecasting, "machine learning", snowflake, bigquery, pandas]
+  skills: [sql, python, "\\br\\b", tableau, "power bi", excel, statistics, looker, "\\bdax\\b", "a/b test", forecasting, "machine learning", snowflake, bigquery, pandas, "financial model", valuation, bloomberg]
   skill_points: 3
   skill_cap: 15
   # Extra points for things that match your background.
