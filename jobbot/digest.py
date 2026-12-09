@@ -117,7 +117,7 @@ def render(sections: dict[str, list[Job]], stats: dict, now: datetime | None = N
 <table width="680" cellpadding="0" cellspacing="0" style="max-width:680px;width:100%"><tr><td>
   <div style="background:#0f172a;border-radius:10px;padding:20px 22px;font-family:Arial,Helvetica,sans-serif;color:#f8fafc">
     <div style="font-size:13px;color:#94a3b8;letter-spacing:.5px">DAILY JOB DIGEST · {E(date_str)}</div>
-    <div style="font-size:24px;font-weight:bold;margin-top:4px">{total} new data analyst job{"s" if total != 1 else ""}</div>
+    <div style="font-size:24px;font-weight:bold;margin-top:4px">{total} new data &amp; finance analyst job{"s" if total != 1 else ""}</div>
     <div style="font-size:14px;color:#cbd5e1;margin-top:6px">🎓 {len(interns)} internships · 💼 {len(entry)} entry-level/other · 🚩 {len(flagged)} flagged</div>
     <div style="font-size:12px;color:#94a3b8;margin-top:8px">{funnel}</div>
   </div>
@@ -134,7 +134,7 @@ def render(sections: dict[str, list[Job]], stats: dict, now: datetime | None = N
   </div>
 </td></tr></table></td></tr></table></body></html>"""
 
-    lines = [f"{total} new data analyst jobs — {date_str}", funnel, ""]
+    lines = [f"{total} new data & finance analyst jobs — {date_str}", funnel, ""]
     for name, jobs in (("INTERNSHIPS", interns), ("ENTRY-LEVEL & OTHER", entry)):
         if jobs:
             lines.append(f"== {name} ==")

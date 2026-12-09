@@ -3,17 +3,21 @@ Free "Basic" plan on rapidapi.com (search "JSearch")."""
 from __future__ import annotations
 
 import os
+from datetime import date
 
 from ..models import Job
 from ..utils import clean_text, log, parse_dt
 from . import SkipSource
 
-URL = "https://jsearch.p.rapidapi.com/search"
+URL = "https://jsearch.p.rapidapi.com/search-v2"  # the old /search path returns 404 since API v5
 
 
 def parse(payload) -> list[Job]:
     jobs = []
-    for x in payload.get("data") or []:
+    data = payload.get("data") or []
+    if isinstance(data, dict):  # /search-v2 wraps the list: {"data": {"jobs": [...], "cursor": ...}}
+        data = data.get("jobs") or []
+    for x in data:
         city, state = x.get("job_city"), x.get("job_state")
         loc = ", ".join(p for p in (city, state) if p) or x.get("job_location") or ""
         if x.get("job_is_remote"):
@@ -46,9 +50,18 @@ def parse(payload) -> list[Job]:
     return jobs
 
 
+def todays_queries(queries: list[str], limit: int, day: date | None = None) -> list[str]:
+    """The free plan only allows a few requests a day, so take `limit` queries and move
+    the window forward each day. Every query gets searched every len/limit days."""
+    if len(queries) <= limit:
+        return list(queries)
+    start = ((day or date.today()).toordinal() * limit) % len(queries)
+    return (queries + queries)[start : start + limit]
+
+
 def fetch(session, cfg) -> list[Job]:
     src = cfg["sources"].get("jsearch") or {}
-    key = os.getenv("RAPIDAPI_KEY")
+    key = (os.getenv("RAPIDAPI_KEY") or "").strip()  # a pasted secret often ends in a newline
     if not src.get("enabled"):
         raise SkipSource("disabled")
     if not key:
@@ -56,10 +69,9 @@ def fetch(session, cfg) -> list[Job]:
     headers = {"X-RapidAPI-Key": key, "X-RapidAPI-Host": "jsearch.p.rapidapi.com"}
     jobs: list[Job] = []
     failures = attempts = 0
-    for q in cfg["search"]["queries"][: src.get("max_requests_per_run", 6)]:
+    for q in todays_queries(cfg["search"]["queries"], src.get("max_requests_per_run", 6)):
         params = {
             "query": f"{q} in United States",
-            "page": 1,
             "num_pages": 1,
             "country": "us",
             "date_posted": src.get("date_posted", "3days"),

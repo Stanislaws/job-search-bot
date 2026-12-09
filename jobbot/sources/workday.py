@@ -7,6 +7,8 @@ Details are only fetched for titles that already look like a match.
 """
 from __future__ import annotations
 
+import time
+
 from ..models import Job
 from ..utils import clean_text, log, parse_dt, parse_posted_ago
 from . import SkipSource
@@ -60,28 +62,35 @@ def fetch(session, cfg) -> list[Job]:
         base = f"https://{sc['host']}/wday/cxs/{sc['tenant']}/{sc['site']}"
         found: dict[str, Job] = {}
         ok_requests = 0
-        for q in cfg["search"]["queries"]:
-            for offset in range(0, PAGE * 3, PAGE):
-                body = {"appliedFacets": {}, "limit": PAGE, "offset": offset, "searchText": q}
-                r = session.post(f"{base}/jobs", json=body, timeout=30, headers={"Accept": "application/json"})
-                if r.status_code != 200:
-                    log.warning("Workday %s %r → HTTP %s", sc["name"], q, r.status_code)
-                    break
-                ok_requests += 1
-                page = parse_listing(r.json(), sc)
-                for j in page:
-                    found.setdefault(j.source_id, j)
-                if len(page) < PAGE:
-                    break
+        # One company's board is small, so read the whole list once and filter titles here.
+        # Running every search term against it (up to 3 pages each) got the bot rate-limited (HTTP 429).
+        for offset in range(0, PAGE * sc.get("max_pages", 10), PAGE):
+            if offset:
+                time.sleep(1)  # be polite: Workday rate-limits fast clients
+            body = {"appliedFacets": {}, "limit": PAGE, "offset": offset, "searchText": ""}
+            r = session.post(f"{base}/jobs", json=body, timeout=30, headers={"Accept": "application/json"})
+            if r.status_code != 200:
+                log.warning("Workday %s (offset %s) → HTTP %s", sc["name"], offset, r.status_code)
+                break
+            ok_requests += 1
+            page = parse_listing(r.json(), sc)
+            for j in page:
+                found.setdefault(j.source_id, j)
+            if len(page) < PAGE:
+                break
         if ok_requests == 0:
             failed_sites += 1
             continue
         for j in found.values():
             if title_weight(j.title, cfg)[0] <= 0:
                 continue
-            d = session.get(f"{base}{j.extra['wd_path']}", timeout=30, headers={"Accept": "application/json"})
-            if d.status_code == 200:
-                apply_detail(j, d.json())
+            time.sleep(1)
+            try:
+                d = session.get(f"{base}{j.extra['wd_path']}", timeout=30, headers={"Accept": "application/json"})
+                if d.status_code == 200:
+                    apply_detail(j, d.json())
+            except Exception as e:  # a rate-limited detail page shouldn't sink the whole source
+                log.warning("Workday %s detail for %r failed: %s", sc["name"], j.title, type(e).__name__)
             out.append(j)
     if failed_sites == len(sites):
         raise RuntimeError("every Workday site failed")

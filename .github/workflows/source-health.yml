@@ -36,5 +36,5 @@ jobs:
         env:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
-          RAPIDAPI_KEY: ${{ github.event_name == 'push' && '' || secrets.RAPIDAPI_KEY }}   # don't spend JSearch quota on pushes
+          RAPIDAPI_KEY: ${{ github.event_name != 'push' && secrets.RAPIDAPI_KEY || '' }}   # don't spend JSearch quota on pushes ('' is falsy, so the old `push && ''` form always returned the key)
         run: python -m jobbot.healthcheck "${{ matrix.source }}"

@@ -1,8 +1,10 @@
 """Hand-written API payloads shaped like each source's real responses.
 The JSearch payload includes three fake scam postings used to test the red flags."""
 import time
+from datetime import datetime, timedelta, timezone
 
 NOW = int(time.time())
+YESTERDAY_ISO = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 SIMPLIFY = [
     {"id": "a1", "title": "Data Analyst Intern", "company_name": "Acme Insurance", "active": True, "is_visible": True,
@@ -88,11 +90,11 @@ ADZUNA = {
     "count": 2,
     "results": [
         {"id": "z1", "title": "<strong>Data</strong> Analyst Intern", "description": "Support analytics team with SQL and "
-         "Excel dashboards for our insurance business…", "created": "2026-11-09T15:00:00Z",
+         "Excel dashboards for our insurance business…", "created": YESTERDAY_ISO,
          "redirect_url": "https://www.adzuna.com/land/ad/1", "company": {"display_name": "Plains Insurance"},
          "location": {"display_name": "Lincoln, Lancaster County"}, "salary_min": 41600, "salary_max": 45760,
          "salary_is_predicted": "0", "contract_time": "full_time"},
-        {"id": "z2", "title": "Data Analyst III", "description": "6+ years of experience", "created": "2026-11-09T15:00:00Z",
+        {"id": "z2", "title": "Data Analyst III", "description": "6+ years of experience", "created": YESTERDAY_ISO,
          "redirect_url": "https://www.adzuna.com/land/ad/2", "company": {"display_name": "Big Bank"},
          "location": {"display_name": "Chicago, IL"}},
     ],
