@@ -85,9 +85,12 @@ def fetch(session, cfg) -> list[Job]:
             if title_weight(j.title, cfg)[0] <= 0:
                 continue
             time.sleep(1)
-            d = session.get(f"{base}{j.extra['wd_path']}", timeout=30, headers={"Accept": "application/json"})
-            if d.status_code == 200:
-                apply_detail(j, d.json())
+            try:
+                d = session.get(f"{base}{j.extra['wd_path']}", timeout=30, headers={"Accept": "application/json"})
+                if d.status_code == 200:
+                    apply_detail(j, d.json())
+            except Exception as e:  # a rate-limited detail page shouldn't sink the whole source
+                log.warning("Workday %s detail for %r failed: %s", sc["name"], j.title, type(e).__name__)
             out.append(j)
     if failed_sites == len(sites):
         raise RuntimeError("every Workday site failed")
