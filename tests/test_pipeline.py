@@ -179,3 +179,8 @@ def test_jsearch_key_with_trailing_newline(cfg, monkeypatch):
     monkeypatch.setenv("RAPIDAPI_KEY", "abc123\n")
     jsearch.fetch(S(), cfg)
     assert seen["key"] == "abc123"
+
+
+def test_jsearch_v2_payload():
+    v2 = {"status": "OK", "data": {"jobs": samples.JSEARCH["data"], "cursor": "abc"}}
+    assert len(jsearch.parse(v2)) == len(jsearch.parse(samples.JSEARCH)) == 7

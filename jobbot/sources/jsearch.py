@@ -9,12 +9,15 @@ from ..models import Job
 from ..utils import clean_text, log, parse_dt
 from . import SkipSource
 
-URL = "https://jsearch.p.rapidapi.com/search"
+URL = "https://jsearch.p.rapidapi.com/search-v2"  # the old /search path returns 404 since API v5
 
 
 def parse(payload) -> list[Job]:
     jobs = []
-    for x in payload.get("data") or []:
+    data = payload.get("data") or []
+    if isinstance(data, dict):  # /search-v2 wraps the list: {"data": {"jobs": [...], "cursor": ...}}
+        data = data.get("jobs") or []
+    for x in data:
         city, state = x.get("job_city"), x.get("job_state")
         loc = ", ".join(p for p in (city, state) if p) or x.get("job_location") or ""
         if x.get("job_is_remote"):
@@ -69,7 +72,6 @@ def fetch(session, cfg) -> list[Job]:
     for q in todays_queries(cfg["search"]["queries"], src.get("max_requests_per_run", 6)):
         params = {
             "query": f"{q} in United States",
-            "page": 1,
             "num_pages": 1,
             "country": "us",
             "date_posted": src.get("date_posted", "3days"),
