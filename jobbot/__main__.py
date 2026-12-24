@@ -34,6 +34,7 @@ def main(argv=None) -> int:
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
     cfg = yaml.safe_load(args.config.read_text())
+    cfg["_dry_run"] = args.dry_run
     tz = ZoneInfo(cfg["schedule"]["timezone"])
     now = datetime.now(timezone.utc)
     local = now.astimezone(tz)
