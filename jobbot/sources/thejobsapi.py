@@ -32,7 +32,7 @@ def parse(payload) -> list[Job]:
             description=description,
             has_description=bool(description),
             posted_at=parse_dt(item.get("posted_at")),
-            pay_min=salary.get("min"),
+            pay_min=salary.get("min") or None,
             pay_max=salary.get("max"),
             pay_period=(salary.get("period") or "").lower() or None,
             employment_type="INTERN" if "INTERN" in types else (types[0].replace("_", "") if types else ""),

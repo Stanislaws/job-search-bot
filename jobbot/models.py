@@ -99,4 +99,6 @@ class Job:
             return f"${v:,.0f}" if v >= 100 else f"${v:,.2f}".rstrip("0").rstrip(".")
 
         txt = f"{fmt(lo)}–{fmt(hi)}{unit}" if lo and hi and lo != hi else f"{fmt(hi or lo)}{unit}"
+        if hi and not lo:
+            txt = "Up to " + txt
         return txt + (" (est.)" if self.pay_estimated else "")

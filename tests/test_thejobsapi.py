@@ -44,6 +44,14 @@ def test_sample_requires_preview_and_never_uses_key(cfg, monkeypatch):
     assert job.source_id == "123" and job.posted_at.year == 2026
 
 
+def test_weekly_ceiling_keeps_its_period_without_a_zero_floor():
+    salary = {"currency": "USD", "period": "WEEK", "min": 0, "max": 1200}
+    (job,) = thejobsapi.parse({"jobs": [dict(LISTING, salary=salary)]})
+    assert job.pay_min is None and job.pay_max == 1200
+    assert job.pay_period == "week" and job.hourly_pay() == 30
+    assert job.pay_label() == "Up to $1,200/wk"
+
+
 def test_account_search_is_explicit_and_bounded(monkeypatch):
     cfg = {"sources": {"thejobsapi": {"enabled": True, "mode": "account"}},
            "search": {"queries": ["data analyst", "finance intern"]}}
