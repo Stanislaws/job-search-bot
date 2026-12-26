@@ -83,6 +83,21 @@ pytest -q
 
 Set the same environment variables as the secrets above to enable email and the keyed APIs.
 
+### Optional US source
+
+To try The [Jobs API](https://thejobsapi.com/), set `enabled: true` under
+`sources.thejobsapi` in `config.yaml` and leave `mode: sample`. Run
+`python -m jobbot --dry-run --only "The Jobs API"`. This previews a shared
+sample of 500 US jobs refreshed daily, without a key or a login. The usual
+filters apply, so some days there may be no matches. Sample jobs never go
+into an email or the sent history.
+
+For account searches, set `mode: account` and export `THEJOBSAPI_KEY`.
+For scheduled runs, add the repository secret and map it alongside
+`RAPIDAPI_KEY` in the digest workflow's `env` block. Account mode searches
+US job titles using `search.queries` and uses account credits even during
+a dry run. It fetches up to 50 postings across at most five pages per run.
+
 ## Project layout
 
 ```
