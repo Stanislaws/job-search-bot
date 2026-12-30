@@ -19,7 +19,7 @@ email:
   send_when_empty: true       # still email "nothing new today" so you know the bot ran
 
 search:
-  # Free-text searches for the keyword-based sources (Adzuna, JSearch).
+  # Free-text searches for the keyword-based sources (Adzuna, JSearch, The Jobs API).
   # JSearch only uses `max_requests_per_run` of these per day and rotates through
   # the list, so every term gets searched every few days without using more credits.
   queries:
@@ -53,6 +53,9 @@ sources:
     enabled: true
     max_requests_per_run: 6   # free plan is ~200 requests/month → 6/day stays under it (queries rotate daily)
     date_posted: 3days
+  thejobsapi:
+    enabled: false
+    mode: sample              # sample is dry-run only; account requires THEJOBSAPI_KEY
   themuse:                    # public API returned 404 everywhere as of Nov 2026 → off
     enabled: false
     categories: ["Data and Analytics", "Data Science"]

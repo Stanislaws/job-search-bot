@@ -12,13 +12,14 @@ class SkipSource(Exception):
 
 
 def registry():
-    from . import adzuna, ashby, greenhouse, jsearch, lever, simplify, themuse, workday
+    from . import adzuna, ashby, greenhouse, jsearch, lever, simplify, thejobsapi, themuse, workday
 
     return {
         "Simplify internships": lambda s, c: simplify.fetch(s, c, "simplify_internships", "INTERN"),
         "Simplify new grad": lambda s, c: simplify.fetch(s, c, "simplify_newgrad", "FULLTIME"),
         "Adzuna": adzuna.fetch,
         "JSearch": jsearch.fetch,
+        "The Jobs API": thejobsapi.fetch,
         "The Muse": themuse.fetch,
         "Greenhouse watchlist": greenhouse.fetch,
         "Lever watchlist": lever.fetch,
